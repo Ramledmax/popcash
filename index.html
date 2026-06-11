@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PopCash – Pagos diarios por tu tráfico</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  :root{
+    --g1:#00FF87; --g2:#60EFFF; --g3:#0061FF; --g4:#00C6A0;
+    --accent:#AAFF00; --warn:#FFD60A;
+    --dark:#060C10; --card:#0C1519; --card2:#0F1A1E;
+  }
+  body{font-family:'Inter',sans-serif;background:var(--dark);color:#fff;overflow-x:hidden;}
+
+  /* NAV */
+  nav{display:flex;justify-content:space-between;align-items:center;padding:1.1rem 2.5rem;gap:1rem;
+    border-bottom:1px solid rgba(255,255,255,0.07);background:rgba(6,12,16,0.92);
+    backdrop-filter:blur(12px);position:sticky;top:0;z-index:100;}
+  .logo{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:1.45rem;
+    background:linear-gradient(90deg,var(--g1),var(--g2),var(--g3));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .nav-right{display:flex;align-items:center;gap:0.8rem;}
+
+  /* LANG */
+  .lang-selector{position:relative;}
+  .lang-btn{display:flex;align-items:center;gap:0.4rem;font-family:'Plus Jakarta Sans',sans-serif;
+    font-weight:600;font-size:0.88rem;background:rgba(255,255,255,0.07);color:#fff;
+    border:1px solid rgba(255,255,255,0.15);padding:0.45rem 1rem;border-radius:100px;
+    cursor:pointer;transition:background 0.2s;}
+  .lang-btn:hover{background:rgba(255,255,255,0.12);}
+  .lang-dropdown{display:none;position:absolute;top:calc(100% + 8px);right:0;
+    background:#0C1A1E;border:1px solid rgba(255,255,255,0.12);border-radius:14px;
+    overflow:hidden;min-width:160px;box-shadow:0 8px 30px rgba(0,0,0,0.7);z-index:200;}
+  .lang-selector.open .lang-dropdown{display:block;}
+  .lang-option{display:flex;align-items:center;gap:0.6rem;padding:0.7rem 1rem;cursor:pointer;
+    font-size:0.9rem;transition:background 0.15s;border:none;background:none;
+    color:#fff;width:100%;text-align:left;}
+  .lang-option:hover{background:rgba(255,255,255,0.08);}
+  .lang-option.active{color:var(--g1);font-weight:600;}
+  .btn-nav{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:0.93rem;
+    background:linear-gradient(135deg,var(--g4),var(--g3));color:#fff;
+    text-decoration:none;padding:0.55rem 1.5rem;border-radius:100px;
+    transition:transform 0.2s,box-shadow 0.2s;box-shadow:0 4px 20px rgba(0,198,160,0.35);
+    white-space:nowrap;}
+  .btn-nav:hover{transform:scale(1.05);box-shadow:0 6px 28px rgba(0,198,160,0.6);}
+
+  /* HERO */
+  .hero{text-align:center;padding:7rem 1.5rem 5rem;position:relative;overflow:hidden;}
+  .hero::before{content:'';position:absolute;inset:0;pointer-events:none;
+    background:
+      radial-gradient(ellipse 65% 55% at 50% 0%,rgba(0,255,135,0.15) 0%,transparent 70%),
+      radial-gradient(ellipse 45% 35% at 85% 55%,rgba(0,97,255,0.15) 0%,transparent 60%),
+      radial-gradient(ellipse 40% 30% at 15% 65%,rgba(96,239,255,0.08) 0%,transparent 60%);}
+  /* scan lines */
+  .hero::after{content:'';position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,255,135,0.015) 3px,rgba(0,255,135,0.015) 4px);}
+
+  .badge{display:inline-block;font-size:0.75rem;font-weight:600;letter-spacing:0.1em;
+    text-transform:uppercase;background:rgba(0,255,135,0.1);color:var(--g1);
+    border:1px solid rgba(0,255,135,0.3);padding:0.35rem 1rem;border-radius:100px;margin-bottom:1.5rem;}
+  .hero h1{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;
+    font-size:clamp(2.4rem,6vw,4.6rem);line-height:1.1;max-width:800px;margin:0 auto 1.5rem;}
+  .hero h1 span{background:linear-gradient(90deg,var(--g1),var(--g2),var(--g3));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .hero p{font-size:1.12rem;color:rgba(255,255,255,0.6);max-width:560px;margin:0 auto 2.5rem;line-height:1.75;}
+  .btn-hero{display:inline-block;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;
+    font-size:1.05rem;text-decoration:none;color:var(--dark);
+    background:linear-gradient(135deg,var(--g1),var(--g2));
+    padding:1rem 2.8rem;border-radius:100px;
+    box-shadow:0 8px 35px rgba(0,255,135,0.35);
+    transition:transform 0.2s,box-shadow 0.2s;position:relative;z-index:1;}
+  .btn-hero:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 14px 45px rgba(0,255,135,0.55);}
+
+  /* DAILY COUNTER */
+  .daily-banner{max-width:820px;margin:0 auto 4rem;padding:0 1.5rem;position:relative;z-index:1;}
+  .daily-inner{background:linear-gradient(135deg,rgba(0,255,135,0.08),rgba(0,97,255,0.08));
+    border:1px solid rgba(0,255,135,0.2);border-radius:20px;padding:1.5rem 2rem;
+    display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;justify-content:center;}
+  .daily-icon{font-size:2.5rem;flex-shrink:0;}
+  .daily-text h3{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:1.1rem;
+    color:var(--g1);margin-bottom:0.3rem;}
+  .daily-text p{font-size:0.9rem;color:rgba(255,255,255,0.55);line-height:1.5;}
+
+  /* STATS */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:1.2rem;
+    max-width:920px;margin:0 auto 4rem;padding:0 1.5rem;}
+  .stat-card{background:var(--card);border:1px solid rgba(255,255,255,0.07);
+    border-radius:20px;padding:1.8rem 1.5rem;text-align:center;transition:transform 0.2s;
+    position:relative;overflow:hidden;}
+  .stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+  .stat-card:nth-child(1)::before{background:linear-gradient(90deg,var(--g1),var(--g2));}
+  .stat-card:nth-child(2)::before{background:linear-gradient(90deg,var(--g2),var(--g3));}
+  .stat-card:nth-child(3)::before{background:linear-gradient(90deg,var(--g3),var(--g4));}
+  .stat-card:nth-child(4)::before{background:linear-gradient(90deg,var(--g4),var(--g1));}
+  .stat-card:hover{transform:translateY(-4px);}
+  .stat-number{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:2.3rem;}
+  .stat-card:nth-child(1) .stat-number{background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .stat-card:nth-child(2) .stat-number{background:linear-gradient(90deg,var(--g2),var(--g3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .stat-card:nth-child(3) .stat-number{background:linear-gradient(90deg,var(--g3),var(--g4));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .stat-card:nth-child(4) .stat-number{background:linear-gradient(90deg,var(--g4),var(--g1));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .stat-label{margin-top:0.4rem;font-size:0.88rem;color:rgba(255,255,255,0.5);}
+
+  /* SECTION TITLE */
+  .section-title{text-align:center;padding:1rem 1.5rem 0;}
+  .section-title h2{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;
+    font-size:clamp(1.8rem,4vw,2.8rem);margin-bottom:0.6rem;}
+  .section-title p{color:rgba(255,255,255,0.52);font-size:1rem;max-width:480px;margin:0 auto;}
+  .divider{width:60px;height:4px;background:linear-gradient(90deg,var(--g1),var(--g3));
+    border-radius:4px;margin:1.2rem auto 2.5rem;}
+
+  /* DESCRIPTION */
+  .description{max-width:820px;margin:0 auto;padding:2.5rem 2.8rem;
+    background:var(--card);border:1px solid rgba(255,255,255,0.07);
+    border-radius:24px;position:relative;overflow:hidden;}
+  .description::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;
+    background:linear-gradient(90deg,var(--g1),var(--g2),var(--g3),var(--g4));}
+  .description h2{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:1.55rem;margin-bottom:1rem;}
+  .description p{color:rgba(255,255,255,0.68);line-height:1.8;font-size:1rem;}
+
+  /* COMPARISON */
+  .compare-section{max-width:820px;margin:0 auto 4rem;padding:0 1.5rem;}
+  .compare-table{width:100%;border-collapse:collapse;background:var(--card);
+    border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,0.07);}
+  .compare-table th{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:0.82rem;
+    text-transform:uppercase;letter-spacing:0.08em;color:rgba(255,255,255,0.45);
+    padding:1rem 1.3rem;text-align:left;background:rgba(255,255,255,0.03);
+    border-bottom:1px solid rgba(255,255,255,0.08);}
+  .compare-table td{padding:0.95rem 1.3rem;border-bottom:1px solid rgba(255,255,255,0.05);
+    font-size:0.93rem;color:rgba(255,255,255,0.72);}
+  .compare-table tr:last-child td{border-bottom:none;}
+  .compare-table tr:hover td{background:rgba(255,255,255,0.02);}
+  .check{color:var(--g1);font-weight:700;}
+  .highlight-row td{background:rgba(0,255,135,0.04);}
+  .highlight-row td:first-child{color:var(--g1);font-weight:700;}
+
+  /* BENEFITS */
+  .benefits{max-width:960px;margin:2rem auto 5rem;padding:0 1.5rem;
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(275px,1fr));gap:1.2rem;}
+  .benefit-card{background:var(--card);border:1px solid rgba(255,255,255,0.07);
+    border-radius:20px;padding:2rem 1.8rem;transition:transform 0.2s,border-color 0.2s;}
+  .benefit-card:hover{transform:translateY(-5px);border-color:rgba(0,255,135,0.2);}
+  .benefit-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;
+    justify-content:center;font-size:1.5rem;margin-bottom:1.2rem;}
+  .ic1{background:rgba(0,255,135,0.1);} .ic2{background:rgba(96,239,255,0.1);}
+  .ic3{background:rgba(0,97,255,0.12);} .ic4{background:rgba(0,198,160,0.1);}
+  .ic5{background:rgba(255,214,10,0.1);} .ic6{background:rgba(170,255,0,0.1);}
+  .benefit-card h3{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:1.05rem;margin-bottom:0.6rem;}
+  .benefit-card p{color:rgba(255,255,255,0.52);font-size:0.93rem;line-height:1.6;}
+
+  /* PAYOUT METHODS */
+  .methods{max-width:820px;margin:0 auto 5rem;padding:0 1.5rem;}
+  .methods-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0.8rem;}
+  .method{background:var(--card2);border:1px solid rgba(255,255,255,0.07);
+    border-radius:14px;padding:1rem;text-align:center;transition:transform 0.2s,border-color 0.2s;}
+  .method:hover{transform:translateY(-3px);border-color:rgba(0,255,135,0.2);}
+  .method-icon{font-size:1.6rem;margin-bottom:0.4rem;}
+  .method-name{font-size:0.82rem;font-weight:600;color:rgba(255,255,255,0.65);}
+
+  /* CTA */
+  .cta-bottom{text-align:center;padding:5rem 1.5rem 6rem;position:relative;overflow:hidden;}
+  .cta-bottom::before{content:'';position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse 60% 50% at 50% 50%,rgba(0,255,135,0.1) 0%,transparent 70%);}
+  .cta-bottom h2{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;
+    font-size:clamp(1.8rem,4vw,3rem);margin-bottom:1rem;}
+  .cta-bottom p{color:rgba(255,255,255,0.58);font-size:1rem;margin-bottom:2rem;}
+  .btn-cta-big{display:inline-block;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;
+    font-size:1.12rem;text-decoration:none;color:var(--dark);
+    background:linear-gradient(135deg,var(--g1),var(--g2));
+    padding:1.1rem 3rem;border-radius:100px;
+    box-shadow:0 8px 35px rgba(0,255,135,0.3);transition:transform 0.2s,box-shadow 0.2s;}
+  .btn-cta-big:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 14px 45px rgba(0,255,135,0.5);}
+
+  footer{border-top:1px solid rgba(255,255,255,0.07);text-align:center;
+    padding:2rem 1.5rem;font-size:0.82rem;color:rgba(255,255,255,0.28);}
+  footer a{color:rgba(255,255,255,0.42);text-decoration:none;}
+  footer a:hover{color:var(--g1);}
+
+  @media(max-width:600px){nav{padding:1rem 1.2rem;}.btn-nav{font-size:0.8rem;padding:0.45rem 1rem;}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">PopCash 💸</div>
+  <div class="nav-right">
+    <div class="lang-selector" id="langSelector">
+      <button class="lang-btn" onclick="toggleLang()">
+        <span id="currentFlag">🇦🇷</span>
+        <span id="currentLangLabel">ES</span>
+        <span style="font-size:0.7rem;opacity:0.6">▾</span>
+      </button>
+      <div class="lang-dropdown">
+        <button class="lang-option active" onclick="setLang('es')" data-lang="es">🇦🇷 &nbsp;Español</button>
+        <button class="lang-option" onclick="setLang('en')" data-lang="en">🇺🇸 &nbsp;English</button>
+        <button class="lang-option" onclick="setLang('pt')" data-lang="pt">🇧🇷 &nbsp;Português</button>
+        <button class="lang-option" onclick="setLang('fr')" data-lang="fr">🇫🇷 &nbsp;Français</button>
+      </div>
+    </div>
+    <a href="https://popcash.net/register/487662" target="_blank" class="btn-nav" data-i18n="nav_btn">Registrarse gratis →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="badge" data-i18n="badge">💸 Pagos diarios garantizados</div>
+  <h1 data-i18n="hero_h1">Tu tráfico paga<br><span>todos los días</span></h1>
+  <p data-i18n="hero_p">PopCash es la red pop-under con pagos diarios más rápidos del mercado. Monetizá tu sitio hoy y cobrá mañana mismo.</p>
+  <a href="https://popcash.net/register/487662" target="_blank" class="btn-hero" data-i18n="hero_btn">Empezar a monetizar →</a>
+</section>
+
+<!-- DAILY BANNER -->
+<div class="daily-banner">
+  <div class="daily-inner">
+    <div class="daily-icon">⚡</div>
+    <div class="daily-text">
+      <h3 data-i18n="daily_title">¿Por qué PopCash? Pagos DIARIOS</h3>
+      <p data-i18n="daily_desc">A diferencia de otras redes que pagan cada semana o cada 30 días, PopCash procesa los pagos todos los días. Pedís el retiro hoy y recibís el dinero en menos de 24 horas.</p>
+    </div>
+  </div>
+</div>
+
+<!-- STATS -->
+<section class="stats">
+  <div class="stat-card">
+    <div class="stat-number">$10</div>
+    <div class="stat-label" data-i18n="stat1">Retiro mínimo</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number">Diario</div>
+    <div class="stat-label" data-i18n="stat2">Frecuencia de pago</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number">10%</div>
+    <div class="stat-label" data-i18n="stat3">Comisión referidos</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number">2012</div>
+    <div class="stat-label" data-i18n="stat4">Fundada (12+ años)</div>
+  </div>
+</section>
+
+<!-- DESCRIPTION -->
+<div class="section-title">
+  <h2 data-i18n="desc_title">¿Qué es <span style="background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent">PopCash</span>?</h2>
+</div>
+<div class="divider"></div>
+<div class="description" style="margin-top:0;">
+  <h2 data-i18n="desc_h2">La red pop-under con los pagos más rápidos 🚀</h2>
+  <p data-i18n="desc_p1">PopCash es una red publicitaria de <strong>pop-under</strong> fundada en 2012 con más de una década de experiencia monetizando tráfico web de todo el mundo. Su diferencial más fuerte es el sistema de <strong>pagos diarios</strong> — podés retirar tus ganancias todos los días sin esperar semanas.</p>
+  <br>
+  <p data-i18n="desc_p2">La aprobación de sitios tarda menos de 24 horas y la integración es tan simple como copiar un snippet de código. Acepta prácticamente cualquier tipo de tráfico y nicho, lo que la convierte en una excelente opción para complementar otras redes como PopAds o Adsterra.</p>
+</div>
+
+<!-- COMPARISON -->
+<div class="section-title" style="margin-top:4rem;">
+  <h2 data-i18n="cmp_title">PopCash vs <span style="color:var(--g1)">la competencia</span></h2>
+  <p data-i18n="cmp_sub">Comparado con otras redes pop del mercado.</p>
+</div>
+<div class="divider"></div>
+<div class="compare-section" style="margin-top:0;">
+  <table class="compare-table">
+    <thead>
+      <tr>
+        <th data-i18n="th_feat">Característica</th>
+        <th style="color:var(--g1)">PopCash</th>
+        <th data-i18n="th_comp">Otras redes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="highlight-row"><td data-i18n="c1">Frecuencia de pago</td><td class="check" data-i18n="c1a">✔ Diario</td><td data-i18n="c1b">Semanal / mensual</td></tr>
+      <tr><td data-i18n="c2">Retiro mínimo</td><td class="check">$10</td><td>$5 – $100</td></tr>
+      <tr class="highlight-row"><td data-i18n="c3">Referidos</td><td class="check" data-i18n="c3a">✔ 10% de por vida</td><td data-i18n="c3b">0% – 5%</td></tr>
+      <tr><td data-i18n="c4">Aprobación de sitio</td><td class="check" data-i18n="c4a">✔ &lt;24 horas</td><td data-i18n="c4b">24–72 horas</td></tr>
+      <tr class="highlight-row"><td data-i18n="c5">Formatos</td><td data-i18n="c5a">Pop-under</td><td data-i18n="c5b">Pop / display / native</td></tr>
+      <tr><td data-i18n="c6">Años en el mercado</td><td class="check" data-i18n="c6a">✔ 12+ años</td><td data-i18n="c6b">Varía</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- BENEFITS TITLE -->
+<div class="section-title" style="margin-top:4rem;">
+  <h2 data-i18n="ben_title">¿Por qué elegir <span style="color:var(--g2)">PopCash</span>?</h2>
+  <p data-i18n="ben_sub">Ventajas concretas para publishers serios.</p>
+</div>
+<div class="divider"></div>
+<div class="benefits">
+  <div class="benefit-card">
+    <div class="benefit-icon ic1">📅</div>
+    <h3 data-i18n="b1_t">Cobros diarios</h3>
+    <p data-i18n="b1_d">La mayor ventaja de PopCash: podés retirar tus ganancias todos los días. Ideal para mantener flujo de caja constante.</p>
+  </div>
+  <div class="benefit-card">
+    <div class="benefit-icon ic2">🔗</div>
+    <h3 data-i18n="b2_t">10% por referidos de por vida</h3>
+    <p data-i18n="b2_d">Invitá publishers y ganás el 10% de sus ingresos para siempre. Un ingreso pasivo que crece con cada referido.</p>
+  </div>
+  <div class="benefit-card">
+    <div class="benefit-icon ic3">⚙️</div>
+    <h3 data-i18n="b3_t">Integración en minutos</h3>
+    <p data-i18n="b3_d">Un solo snippet de JavaScript en tu sitio y listo. Compatible con cualquier CMS, WordPress, HTML o plataforma.</p>
+  </div>
+  <div class="benefit-card">
+    <div class="benefit-icon ic4">🌐</div>
+    <h3 data-i18n="b4_t">Tráfico global</h3>
+    <p data-i18n="b4_d">Acepta tráfico de todo el mundo, incluido LATAM. Sin restricciones de nicho ni de volumen mínimo.</p>
+  </div>
+  <div class="benefit-card">
+    <div class="benefit-icon ic5">📊</div>
+    <h3 data-i18n="b5_t">Reportes en tiempo real</h3>
+    <p data-i18n="b5_d">Dashboard completo con impresiones, ganancias, países y rendimiento de cada dominio en tiempo real.</p>
+  </div>
+  <div class="benefit-card">
+    <div class="benefit-icon ic6">🏆</div>
+    <h3 data-i18n="b6_t">12 años de confianza</h3>
+    <p data-i18n="b6_d">Fundada en 2012, PopCash es una de las redes pop más longevas y con mejor reputación del mercado.</p>
+  </div>
+</div>
+
+<!-- PAYOUT METHODS TITLE -->
+<div class="section-title">
+  <h2 data-i18n="pay_title">Métodos de <span style="color:var(--g1)">cobro</span></h2>
+  <p data-i18n="pay_sub">Retirá como más te convenga.</p>
+</div>
+<div class="divider"></div>
+<div class="methods">
+  <div class="methods-grid">
+    <div class="method"><div class="method-icon">💙</div><div class="method-name">PayPal</div></div>
+    <div class="method"><div class="method-icon">🟢</div><div class="method-name">Payoneer</div></div>
+    <div class="method"><div class="method-icon">🔵</div><div class="method-name">Paxum</div></div>
+    <div class="method"><div class="method-icon">🟡</div><div class="method-name">WebMoney</div></div>
+    <div class="method"><div class="method-icon">🏦</div><div class="method-name" data-i18n="wire">Wire Transfer</div></div>
+    <div class="method"><div class="method-icon">₿</div><div class="method-name">Bitcoin</div></div>
+  </div>
+</div>
+
+<!-- CTA -->
+<section class="cta-bottom">
+  <h2 data-i18n="cta_h2">Empezá y cobrá mañana 🚀</h2>
+  <p data-i18n="cta_p">Registrate gratis, agregá tu sitio y empezá a recibir pagos diarios desde el primer día.</p>
+  <a href="https://popcash.net/register/487662" target="_blank" class="btn-cta-big" data-i18n="cta_btn">💸 Unirme a PopCash ahora</a>
+</section>
+
+<footer>
+  <p data-i18n="footer_p">Este sitio contiene links de afiliado. Al registrarte a través de estos links podés apoyar este contenido sin costo adicional para vos.</p>
+  <br>
+  <a href="https://popcash.net/register/487662" target="_blank">popcash.net</a>
+</footer>
+
+<script>
+const T={
+  es:{flag:'🇦🇷',label:'ES',
+    nav_btn:'Registrarse gratis →',badge:'💸 Pagos diarios garantizados',
+    hero_h1:'Tu tráfico paga<br><span>todos los días</span>',
+    hero_p:'PopCash es la red pop-under con pagos diarios más rápidos del mercado. Monetizá tu sitio hoy y cobrá mañana mismo.',
+    hero_btn:'Empezar a monetizar →',
+    daily_title:'¿Por qué PopCash? Pagos DIARIOS',
+    daily_desc:'A diferencia de otras redes que pagan cada semana o cada 30 días, PopCash procesa los pagos todos los días. Pedís el retiro hoy y recibís el dinero en menos de 24 horas.',
+    stat1:'Retiro mínimo',stat2:'Frecuencia de pago',stat3:'Comisión referidos',stat4:'Fundada (12+ años)',
+    desc_title:'¿Qué es <span style="background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent">PopCash</span>?',
+    desc_h2:'La red pop-under con los pagos más rápidos 🚀',
+    desc_p1:'PopCash es una red publicitaria de <strong>pop-under</strong> fundada en 2012 con más de una década de experiencia monetizando tráfico web de todo el mundo. Su diferencial más fuerte es el sistema de <strong>pagos diarios</strong> — podés retirar tus ganancias todos los días sin esperar semanas.',
+    desc_p2:'La aprobación de sitios tarda menos de 24 horas y la integración es tan simple como copiar un snippet de código. Acepta prácticamente cualquier tipo de tráfico y nicho, lo que la convierte en una excelente opción para complementar otras redes como PopAds o Adsterra.',
+    cmp_title:'PopCash vs <span style="color:var(--g1)">la competencia</span>',cmp_sub:'Comparado con otras redes pop del mercado.',
+    th_feat:'Característica',th_comp:'Otras redes',
+    c1:'Frecuencia de pago',c1a:'✔ Diario',c1b:'Semanal / mensual',
+    c2:'Retiro mínimo',c3:'Referidos',c3a:'✔ 10% de por vida',c3b:'0% – 5%',
+    c4:'Aprobación de sitio',c4a:'✔ <24 horas',c4b:'24–72 horas',
+    c5:'Formatos',c5a:'Pop-under',c5b:'Pop / display / native',
+    c6:'Años en el mercado',c6a:'✔ 12+ años',c6b:'Varía',
+    ben_title:'¿Por qué elegir <span style="color:var(--g2)">PopCash</span>?',ben_sub:'Ventajas concretas para publishers serios.',
+    b1_t:'Cobros diarios',b1_d:'La mayor ventaja de PopCash: podés retirar tus ganancias todos los días. Ideal para mantener flujo de caja constante.',
+    b2_t:'10% por referidos de por vida',b2_d:'Invitá publishers y ganás el 10% de sus ingresos para siempre. Un ingreso pasivo que crece con cada referido.',
+    b3_t:'Integración en minutos',b3_d:'Un solo snippet de JavaScript en tu sitio y listo. Compatible con cualquier CMS, WordPress, HTML o plataforma.',
+    b4_t:'Tráfico global',b4_d:'Acepta tráfico de todo el mundo, incluido LATAM. Sin restricciones de nicho ni de volumen mínimo.',
+    b5_t:'Reportes en tiempo real',b5_d:'Dashboard completo con impresiones, ganancias, países y rendimiento de cada dominio en tiempo real.',
+    b6_t:'12 años de confianza',b6_d:'Fundada en 2012, PopCash es una de las redes pop más longevas y con mejor reputación del mercado.',
+    pay_title:'Métodos de <span style="color:var(--g1)">cobro</span>',pay_sub:'Retirá como más te convenga.',wire:'Transferencia',
+    cta_h2:'Empezá y cobrá mañana 🚀',cta_p:'Registrate gratis, agregá tu sitio y empezá a recibir pagos diarios desde el primer día.',
+    cta_btn:'💸 Unirme a PopCash ahora',
+    footer_p:'Este sitio contiene links de afiliado. Al registrarte a través de estos links podés apoyar este contenido sin costo adicional para vos.'},
+  en:{flag:'🇺🇸',label:'EN',
+    nav_btn:'Sign up for free →',badge:'💸 Guaranteed daily payments',
+    hero_h1:'Your traffic pays<br><span>every single day</span>',
+    hero_p:'PopCash is the pop-under network with the fastest daily payments on the market. Monetize your site today and get paid tomorrow.',
+    hero_btn:'Start monetizing →',
+    daily_title:'Why PopCash? DAILY Payments',
+    daily_desc:'Unlike other networks that pay weekly or every 30 days, PopCash processes payments every day. Request a withdrawal today and receive your money in less than 24 hours.',
+    stat1:'Min. withdrawal',stat2:'Payment frequency',stat3:'Referral commission',stat4:'Founded (12+ years)',
+    desc_title:'What is <span style="background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent">PopCash</span>?',
+    desc_h2:'The pop-under network with the fastest payments 🚀',
+    desc_p1:'PopCash is a <strong>pop-under</strong> advertising network founded in 2012 with over a decade of experience monetizing web traffic worldwide. Its biggest differentiator is the <strong>daily payment</strong> system — you can withdraw your earnings every day without waiting weeks.',
+    desc_p2:'Site approval takes less than 24 hours and integration is as simple as copying a code snippet. It accepts virtually any type of traffic and niche, making it an excellent option to complement other networks like PopAds or Adsterra.',
+    cmp_title:'PopCash vs <span style="color:var(--g1)">the competition</span>',cmp_sub:'Compared to other pop networks on the market.',
+    th_feat:'Feature',th_comp:'Other networks',
+    c1:'Payment frequency',c1a:'✔ Daily',c1b:'Weekly / monthly',
+    c2:'Min. withdrawal',c3:'Referrals',c3a:'✔ 10% for life',c3b:'0% – 5%',
+    c4:'Site approval',c4a:'✔ <24 hours',c4b:'24–72 hours',
+    c5:'Formats',c5a:'Pop-under',c5b:'Pop / display / native',
+    c6:'Years in market',c6a:'✔ 12+ years',c6b:'Varies',
+    ben_title:'Why choose <span style="color:var(--g2)">PopCash</span>?',ben_sub:'Concrete advantages for serious publishers.',
+    b1_t:'Daily payouts',b1_d:'PopCash\'s biggest advantage: withdraw your earnings every day. Ideal for maintaining constant cash flow.',
+    b2_t:'10% lifetime referral commission',b2_d:'Invite publishers and earn 10% of their income forever. Passive income that grows with every referral.',
+    b3_t:'Integration in minutes',b3_d:'A single JavaScript snippet on your site and you\'re done. Compatible with any CMS, WordPress, HTML, or platform.',
+    b4_t:'Global traffic',b4_d:'Accepts traffic from all over the world, including LATAM. No niche or minimum volume restrictions.',
+    b5_t:'Real-time reports',b5_d:'Full dashboard with impressions, earnings, countries, and performance for each domain in real time.',
+    b6_t:'12 years of trust',b6_d:'Founded in 2012, PopCash is one of the longest-running and most reputable pop networks on the market.',
+    pay_title:'Payment <span style="color:var(--g1)">methods</span>',pay_sub:'Withdraw however works best for you.',wire:'Wire Transfer',
+    cta_h2:'Start today and get paid tomorrow 🚀',cta_p:'Sign up for free, add your site, and start receiving daily payments from day one.',
+    cta_btn:'💸 Join PopCash now',
+    footer_p:'This site contains affiliate links. By signing up through these links you can support this content at no extra cost to you.'},
+  pt:{flag:'🇧🇷',label:'PT',
+    nav_btn:'Cadastre-se grátis →',badge:'💸 Pagamentos diários garantidos',
+    hero_h1:'Seu tráfego paga<br><span>todos os dias</span>',
+    hero_p:'PopCash é a rede pop-under com os pagamentos diários mais rápidos do mercado. Monetize seu site hoje e receba amanhã.',
+    hero_btn:'Começar a monetizar →',
+    daily_title:'Por que PopCash? Pagamentos DIÁRIOS',
+    daily_desc:'Ao contrário de outras redes que pagam semanalmente ou a cada 30 dias, o PopCash processa pagamentos todos os dias. Solicite o saque hoje e receba o dinheiro em menos de 24 horas.',
+    stat1:'Saque mínimo',stat2:'Frequência de pagamento',stat3:'Comissão por indicação',stat4:'Fundada (12+ anos)',
+    desc_title:'O que é <span style="background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent">PopCash</span>?',
+    desc_h2:'A rede pop-under com os pagamentos mais rápidos 🚀',
+    desc_p1:'PopCash é uma rede publicitária de <strong>pop-under</strong> fundada em 2012 com mais de uma década de experiência monetizando tráfego web no mundo todo. Seu maior diferencial é o sistema de <strong>pagamentos diários</strong> — você pode sacar seus ganhos todos os dias sem esperar semanas.',
+    desc_p2:'A aprovação de sites leva menos de 24 horas e a integração é tão simples quanto copiar um snippet de código. Aceita praticamente qualquer tipo de tráfego e nicho, tornando-se uma excelente opção para complementar outras redes como PopAds ou Adsterra.',
+    cmp_title:'PopCash vs <span style="color:var(--g1)">a concorrência</span>',cmp_sub:'Comparado com outras redes pop do mercado.',
+    th_feat:'Característica',th_comp:'Outras redes',
+    c1:'Frequência de pagamento',c1a:'✔ Diário',c1b:'Semanal / mensal',
+    c2:'Saque mínimo',c3:'Indicações',c3a:'✔ 10% para sempre',c3b:'0% – 5%',
+    c4:'Aprovação do site',c4a:'✔ <24 horas',c4b:'24–72 horas',
+    c5:'Formatos',c5a:'Pop-under',c5b:'Pop / display / native',
+    c6:'Anos no mercado',c6a:'✔ 12+ anos',c6b:'Varia',
+    ben_title:'Por que escolher <span style="color:var(--g2)">PopCash</span>?',ben_sub:'Vantagens concretas para publishers sérios.',
+    b1_t:'Saques diários',b1_d:'A maior vantagem do PopCash: saque seus ganhos todos os dias. Ideal para manter um fluxo de caixa constante.',
+    b2_t:'10% de indicação para sempre',b2_d:'Convide publishers e ganhe 10% da renda deles para sempre. Renda passiva que cresce com cada indicado.',
+    b3_t:'Integração em minutos',b3_d:'Um único snippet de JavaScript no seu site e pronto. Compatível com qualquer CMS, WordPress, HTML ou plataforma.',
+    b4_t:'Tráfego global',b4_d:'Aceita tráfego do mundo todo, incluindo LATAM. Sem restrições de nicho ou volume mínimo.',
+    b5_t:'Relatórios em tempo real',b5_d:'Dashboard completo com impressões, ganhos, países e desempenho de cada domínio em tempo real.',
+    b6_t:'12 anos de confiança',b6_d:'Fundada em 2012, a PopCash é uma das redes pop mais longevas e com melhor reputação do mercado.',
+    pay_title:'Métodos de <span style="color:var(--g1)">pagamento</span>',pay_sub:'Saque como preferir.',wire:'Transferência',
+    cta_h2:'Comece hoje e receba amanhã 🚀',cta_p:'Cadastre-se gratuitamente, adicione seu site e comece a receber pagamentos diários desde o primeiro dia.',
+    cta_btn:'💸 Entrar no PopCash agora',
+    footer_p:'Este site contém links de afiliado. Ao se cadastrar através desses links você pode apoiar este conteúdo sem custo adicional.'},
+  fr:{flag:'🇫🇷',label:'FR',
+    nav_btn:'S\'inscrire gratuitement →',badge:'💸 Paiements quotidiens garantis',
+    hero_h1:'Votre trafic paie<br><span>chaque jour</span>',
+    hero_p:'PopCash est le réseau pop-under avec les paiements quotidiens les plus rapides du marché. Monétisez votre site aujourd\'hui et soyez payé demain.',
+    hero_btn:'Commencer à monétiser →',
+    daily_title:'Pourquoi PopCash? Paiements QUOTIDIENS',
+    daily_desc:'Contrairement aux autres réseaux qui paient chaque semaine ou tous les 30 jours, PopCash traite les paiements chaque jour. Demandez un retrait aujourd\'hui et recevez votre argent en moins de 24 heures.',
+    stat1:'Retrait minimum',stat2:'Fréquence de paiement',stat3:'Commission parrainage',stat4:'Fondée (12+ ans)',
+    desc_title:'Qu\'est-ce que <span style="background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent">PopCash</span>?',
+    desc_h2:'Le réseau pop-under avec les paiements les plus rapides 🚀',
+    desc_p1:'PopCash est un réseau publicitaire <strong>pop-under</strong> fondé en 2012 avec plus d\'une décennie d\'expérience dans la monétisation du trafic web mondial. Son plus grand différenciateur est le système de <strong>paiements quotidiens</strong> — vous pouvez retirer vos gains chaque jour sans attendre des semaines.',
+    desc_p2:'L\'approbation des sites prend moins de 24 heures et l\'intégration est aussi simple que copier un snippet de code. Il accepte pratiquement tous types de trafic et niches, ce qui en fait une excellente option pour compléter d\'autres réseaux comme PopAds ou Adsterra.',
+    cmp_title:'PopCash vs <span style="color:var(--g1)">la concurrence</span>',cmp_sub:'Comparé aux autres réseaux pop du marché.',
+    th_feat:'Caractéristique',th_comp:'Autres réseaux',
+    c1:'Fréquence de paiement',c1a:'✔ Quotidien',c1b:'Hebdo / mensuel',
+    c2:'Retrait minimum',c3:'Parrainages',c3a:'✔ 10% à vie',c3b:'0% – 5%',
+    c4:'Approbation du site',c4a:'✔ <24 heures',c4b:'24–72 heures',
+    c5:'Formats',c5a:'Pop-under',c5b:'Pop / display / native',
+    c6:'Années sur le marché',c6a:'✔ 12+ ans',c6b:'Variable',
+    ben_title:'Pourquoi choisir <span style="color:var(--g2)">PopCash</span>?',ben_sub:'Des avantages concrets pour les publishers sérieux.',
+    b1_t:'Retraits quotidiens',b1_d:'Le plus grand avantage de PopCash : retirez vos gains chaque jour. Idéal pour maintenir un flux de trésorerie constant.',
+    b2_t:'10% de parrainage à vie',b2_d:'Invitez des publishers et gagnez 10% de leurs revenus pour toujours. Un revenu passif qui grandit avec chaque filleul.',
+    b3_t:'Intégration en quelques minutes',b3_d:'Un seul snippet JavaScript sur votre site et c\'est prêt. Compatible avec tout CMS, WordPress, HTML ou plateforme.',
+    b4_t:'Trafic mondial',b4_d:'Accepte le trafic du monde entier, y compris LATAM. Sans restrictions de niche ni de volume minimum.',
+    b5_t:'Rapports en temps réel',b5_d:'Tableau de bord complet avec impressions, gains, pays et performance de chaque domaine en temps réel.',
+    b6_t:'12 ans de confiance',b6_d:'Fondé en 2012, PopCash est l\'un des réseaux pop les plus anciens et les mieux réputés du marché.',
+    pay_title:'Méthodes de <span style="color:var(--g1)">paiement</span>',pay_sub:'Retirez comme vous le souhaitez.',wire:'Virement bancaire',
+    cta_h2:'Commencez aujourd\'hui, soyez payé demain 🚀',cta_p:'Inscrivez-vous gratuitement, ajoutez votre site et commencez à recevoir des paiements quotidiens dès le premier jour.',
+    cta_btn:'💸 Rejoindre PopCash maintenant',
+    footer_p:'Ce site contient des liens d\'affiliation. En vous inscrivant via ces liens, vous pouvez soutenir ce contenu sans frais supplémentaires.'}
+};
+
+let cur='es';
+function toggleLang(){document.getElementById('langSelector').classList.toggle('open');}
+document.addEventListener('click',e=>{const s=document.getElementById('langSelector');if(!s.contains(e.target))s.classList.remove('open');});
+function setLang(lang){
+  cur=lang;const t=T[lang];
+  document.getElementById('currentFlag').textContent=t.flag;
+  document.getElementById('currentLangLabel').textContent=t.label;
+  document.querySelectorAll('.lang-option').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang));
+  document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;if(t[k]!==undefined)el.innerHTML=t[k];});
+  document.documentElement.lang=lang;
+  document.getElementById('langSelector').classList.remove('open');
+}
+</script>
+</body>
+</html>
